@@ -1,0 +1,10 @@
+name: ara3978
+version: 0.1.0
+authors:
+  - allyxzs
+description: "Household Bills Diary — financial diary of shared household bills with timeline, milestones and monthly retrospective (ARA 3978, Crystal, local-first, EN/PT/ES)"
+license: MIT
+crystal: ">= 1.10.0"
+targets:
+  ara3978:
+    main: src/main.cr

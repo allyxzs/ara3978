@@ -1,0 +1,86 @@
+# Diario de Cuentas del Hogar · ARA 3978
+
+![demo](assets/demo.gif)
+
+[English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)
+
+<img src="assets/logo.svg" width="84" align="right" alt="Diario de Cuentas del Hogar logo">
+
+**Diario financiero de cuentas compartidas del hogar con línea de tiempo, hitos y retrospectiva mensual.** Crystal, local-first, trilingual (EN/PT/ES).
+
+## Qué hace
+
+Diario financiero de cuentas compartidas del hogar con línea de tiempo, hitos y retrospectiva mensual. La demo es offline y determinista: misma entrada, misma salida, siempre.
+
+- Un registro con fecha y valor es evidencia en la que tu yo futuro puede confiar.
+- La retrospectiva mensual compara lo que entró y salió, no intenciones.
+- Tu diario queda en esta máquina: exporta solo lo que elijas compartir.
+- Los hitos marcan la línea de tiempo: primer mes guardado, primera meta, primera deuda pagada.
+
+![Captura de la interfaz](assets/print.png)
+
+## Cómo ejecutarlo
+
+Necesitas [Crystal](https://crystal-lang.org/install/) 1.10+ (sin shards, solo stdlib).
+
+```sh
+make demo     # deterministic demo
+make serve    # web UI + API
+make check    # format, specs, demo, chart diff, build
+```
+
+Luego abre <http://127.0.0.1:39780> — EN by default, PT/ES in the selector (preference saved).
+
+## Ejemplo real (demo determinista)
+
+Entradas (see `exemplo/entrada.json`):
+
+- **Registros en el diario** = `48.0`
+- **Meses cubiertos** = `3.0`
+- **Total que entró** = `4500.0`
+- **Total que salió** = `3750.0`
+
+Salidas:
+
+- **Saldo del período**: `750.0`
+- **Saldo medio por mes**: `250.0`
+- **Parte guardada de lo que entró (%)**: `16.67`
+- **Registros por mes**: `16.0`
+
+```console
+$ ./bin/ara3978 demo
+Household Bills Diary
+{"agent": "ara3978", "name": "Household Bills Diary", "inputs": [48.0, 3.0, 4500.0, 3750.0], "result": [750.0, 250.0, 16.67, 16.0]}
+$ ./bin/ara3978 calculate 48.0 3.0 4500.0 3750.0 3
+```
+
+![Cifra principal por variante](assets/grafico.svg)
+
+## API
+
+| Route | Description |
+|---|---|
+| `GET /` | Trilingual web UI |
+| `GET /api/health` | `{"ok":true,"agent":"ara3978","port":39780}` |
+| `GET /api/demo` | Deterministic demo as JSON |
+| `POST /api/calculate` | `{"a":..,"b":..,"c":..,"d":..,"variant":1}` → result JSON |
+
+## Arquitectura
+
+Programa Crystal único: núcleo de cálculo puro, CLI y `HTTP::Server` de la stdlib solo en `127.0.0.1`. La página trilingüe (EN por defecto, PT, ES, preferencia guardada en `localStorage`) va incrustada en el binario; la misma fórmula corre en el navegador, la CLI y `POST /api/calculate`, y las specs fijan los tres a los mismos números.
+
+## Privacidad
+
+Local y privado: sin cuenta, sin nube, sin telemetría, sin peticiones externas. Tus números financieros nunca salen de esta máquina; la exportación e importación son archivos JSON locales que tú controlas.
+
+## Límites honestos
+
+Herramienta educativa de organización solamente: sin recomendación financiera personalizada, sin conectar cuenta bancaria, sin promesa de retorno y sin recomendación de producto, inversión, préstamo, impuesto o seguro para tu caso. Cada número lo escribes tú, las tasas son supuestos que eliges y los escenarios son aritmética, no previsión. Las decisiones reales piden tu propia investigación y, cuando importa, un profesional cualificado y fuentes oficiales (extractos, contratos, hacienda, aseguradora).
+
+## Pruebas
+
+`make check` corre `crystal tool format --check`, `crystal spec` (matemática del núcleo con caso financiero verificado a mano, variante, validación, límites educativos en los tres idiomas, exportación/importación locales, página trilingüe, ejemplo de accesibilidad - enlace de salto, foco visible, aria-live, movimiento reducido, textos alternativos - READMEs enlazados, gráfico determinista), la demo, diff del gráfico y build limpio.
+
+## Licencia
+
+MIT © 2026 allyxzs. Part of the ARA family (39xx · Personal Finance & Everyday Economy).
